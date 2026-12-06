@@ -155,6 +155,7 @@ export async function POST(request) {
           date: sampleDate,
           time: sampleTime,
           equipment: sampleEquipment,
+          cancelLimitHours: cfg.cancel_limit_hours,
         })
         : buildNotifyContent({
           ...baseNotify,
