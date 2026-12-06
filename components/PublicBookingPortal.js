@@ -342,6 +342,7 @@ export default function PublicBookingPortal({
           prefers_email: true,
           prefers_sms: formData.smsConsent === true,
           prefers_sms_reminder: true,
+          clinicName,
         };
         const notifyChannels = resolveNotifyChannelsForPatient(
           dbConfig || {},

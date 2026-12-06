@@ -3762,6 +3762,7 @@ export default function AppLayout() {
       prefers_email: prefersEmail,
       prefers_sms: prefersSms,
       prefers_sms_reminder: prefersSmsReminder,
+      clinicName: activeClinic,
     });
     const clinicEmailOn = dbCompanyConfig.notify_channel_email !== false;
     // New bookings / force: always email when address exists. SMS alone is never enough.
@@ -4403,7 +4404,9 @@ export default function AppLayout() {
     if (status === 'No Asistió') {
       if (isAssessmentService(eq)) {
         if (!window.confirm(a('noShowAssessmentConfirm'))) return;
-      } else if (!window.confirm(a('noShowConfirm'))) {
+      } else if (!window.confirm(`${a('noShowConfirm')}\n\n${locale === 'en'
+        ? 'The patient will receive a short notice by email (and SMS if enabled).'
+        : 'Se enviará un aviso corto al paciente por correo (y SMS si lo tiene activo).'}`)) {
         return;
       }
     }
@@ -4462,6 +4465,20 @@ export default function AppLayout() {
             });
           } catch {
             /* non-fatal */
+          }
+
+          // Aviso corto al paciente: falta no justificada, la sesión cuenta como tomada.
+          if (!isAssessmentService(eq)) {
+            try {
+              await fetch('/api/staff/no-show-notify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ appointmentId: id, clinic: activeClinic }),
+              });
+            } catch {
+              /* non-fatal */
+            }
           }
         } else if (status === 'Falta Justificada') {
           await activeSupabase.from('appointments').update({ check_in_status: 'Falta Justificada' }).eq('id', id);

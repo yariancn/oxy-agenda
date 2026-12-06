@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { buildNotifyContent } from '../../../../lib/appointmentNotify.js';
+import { buildNoShowNoticeContent } from '../../../../lib/noShowNotify.js';
 import { getResendApiKey, getResendFromAddress } from '../../../../lib/resendConfig.js';
 import { sendPatientTextMessage, sendTwilioSms, textChannelLabel } from '../../../../lib/clinicMessaging.js';
 import { buildPosTicketSmsText } from '../../../../lib/posTicket.js';
@@ -139,17 +140,27 @@ export async function POST(request) {
     const types = body.onlyPosReceipt === true
       ? []
       : (Array.isArray(body.patientTypes) && body.patientTypes.length
-        ? body.patientTypes.filter((t) => ['first', 'booking', 'reschedule', 'cancel', 'reminder'].includes(t))
+        ? body.patientTypes.filter((t) => ['first', 'booking', 'reschedule', 'cancel', 'reminder', 'noshow'].includes(t))
         : ['first', 'booking', 'reschedule', 'cancel', 'reminder']);
     const results = [];
 
     for (const notifyType of types) {
       const includeInstructions = notifyType === 'first';
-      const content = buildNotifyContent({
-        ...baseNotify,
-        notifyType,
-        instructions: includeInstructions ? instructions : '',
-      });
+      const content = notifyType === 'noshow'
+        ? buildNoShowNoticeContent({
+          locale,
+          clinicName,
+          clinicDisplayName: cfg.name,
+          patientName,
+          date: sampleDate,
+          time: sampleTime,
+          equipment: sampleEquipment,
+        })
+        : buildNotifyContent({
+          ...baseNotify,
+          notifyType,
+          instructions: includeInstructions ? instructions : '',
+        });
 
       const entry = { notifyType, subject: content.subject, smsPreview: content.smsBody, email: null, sms: null };
 
