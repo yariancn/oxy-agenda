@@ -69,6 +69,7 @@ import CashCutModal from '../components/CashCutModal';
 import CashArqueoModal from '../components/CashArqueoModal';
 import CashBalanceModal from '../components/CashBalanceModal';
 import PettyCashExpenseModal from '../components/PettyCashExpenseModal';
+import PettyCashReportPanel from '../components/PettyCashReportPanel';
 import NativePrinterSettings from '../components/NativePrinterSettings';
 import StaffTabErrorBoundary from '../components/StaffTabErrorBoundary';
 import CalendarAppointmentBlock from '../components/CalendarAppointmentBlock';
@@ -7197,6 +7198,7 @@ export default function AppLayout() {
                   { id: 'Citas', label: L.p.reports.filterAppts },
                   { id: 'Paciente', label: L.p.reports.filterPatient },
                   { id: 'Ventas', label: L.p.reports.filterSales },
+                  { id: 'Caja Chica', label: L.p.reports.filterPettyCash },
                   { id: 'Caja Negra', label: L.p.reports.filterAudit },
                 ].map((t) => (
                   <button
@@ -7533,6 +7535,22 @@ export default function AppLayout() {
 
                 </div>
               )
+            )}
+
+            {reportFilter === 'Caja Chica' && (
+              <PettyCashReportPanel
+                activeSupabase={activeSupabase}
+                activeClinic={activeClinic}
+                locale={locale}
+                currencyStr={currencyStr}
+                startDate={reportStartDate}
+                endDate={reportEndDate}
+                onStartDateChange={setReportStartDate}
+                onEndDateChange={setReportEndDate}
+                onPrintHtml={printHTML}
+                clinicSlug={clinicSlugForExport()}
+                companyName={dbCompanyConfig?.name || activeClinic}
+              />
             )}
           </div>
           </StaffTabErrorBoundary>
