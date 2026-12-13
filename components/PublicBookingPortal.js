@@ -568,6 +568,14 @@ export default function PublicBookingPortal({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {!isEmbed && (
+            <a
+              href={locale === 'en' ? '/citas/us' : '/citas/mx'}
+              className="text-[10px] font-black uppercase border border-slate-700 px-3 py-1 rounded text-white hover:bg-slate-800"
+            >
+              {t.lookupCitas}
+            </a>
+          )}
           {step > 1 && step < 4 && (
             <button
               type="button"
