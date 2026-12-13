@@ -48,84 +48,31 @@ function monthsAgoIso(timezone, months = 14) {
   }
 }
 
-const APPT_COLS = ['id', 'patient', 'patient_id', 'phone', 'email', 'full_date', 'time', 'equipment', 'check_in_status'];
+const APPT_COLS = ['id', 'patient', 'patient_id', 'phone', 'Phone', 'email', 'Email', 'full_date', 'time', 'equipment', 'check_in_status'];
 
 async function findPatients(supabase, { last10, email }) {
-  const found = [];
-  const seen = new Set();
-  const pushRows = (rows) => {
-    for (const row of rows || []) {
-      const id = row?.id != null ? String(row.id) : '';
-      if (id && seen.has(id)) continue;
-      if (id) seen.add(id);
-      found.push(row);
-    }
-  };
-
-  if (email) {
-    for (const col of ['Email', 'email']) {
-      const { data, error } = await supabase.from('patients').select('*').ilike(col, email).limit(20);
-      if (error && /column|schema cache/i.test(error.message || '')) continue;
-      if (error) throw error;
-      pushRows(data);
-    }
-  }
-
-  if (last10) {
-    for (const col of ['Phone', 'phone']) {
-      const { data, error } = await supabase.from('patients').select('*').ilike(col, `%${last10}%`).limit(30);
-      if (error && /column|schema cache/i.test(error.message || '')) continue;
-      if (error) throw error;
-      pushRows(data);
-    }
-  }
-
-  return matchPatientsForLookup(found, { last10, email });
+  // No filtrar por ilike del número: en GDL el teléfono suele ir con espacios
+  // ("33 3596 6454") y eso no coincide con "3335966454".
+  const { data, error } = await selectWithColumnFallback(
+    (cols) => supabase.from('patients').select(cols).limit(4000),
+    ['id', 'Name', 'name', 'Nombre', 'Phone', 'phone', 'Email', 'email'],
+  );
+  if (error) throw error;
+  return matchPatientsForLookup(data || [], { last10, email });
 }
 
 async function findAppointments(supabase, { last10, email, fromDate, keys }) {
-  const found = [];
-  const seen = new Set();
-  const pushRows = (rows) => {
-    for (const row of rows || []) {
-      const id = row?.id != null ? String(row.id) : '';
-      if (id && seen.has(id)) continue;
-      if (id) seen.add(id);
-      found.push(row);
-    }
-  };
-
-  const base = (cols) => supabase.from('appointments').select(cols).gte('full_date', fromDate).limit(400);
-
-  if (last10) {
-    const { data, error } = await selectWithColumnFallback(
-      (cols) => base(cols).ilike('phone', `%${last10}%`),
-      APPT_COLS,
-    );
-    if (error) throw error;
-    pushRows(data);
-  }
-
-  if (email) {
-    const { data, error } = await selectWithColumnFallback(
-      (cols) => base(cols).ilike('email', email),
-      APPT_COLS,
-    );
-    if (error && !/column|schema cache/i.test(error.message || '')) throw error;
-    if (!error) pushRows(data);
-  }
-
-  const ids = [...keys.patientIds].slice(0, 20);
-  if (ids.length) {
-    const { data, error } = await selectWithColumnFallback(
-      (cols) => base(cols).in('patient_id', ids),
-      APPT_COLS,
-    );
-    if (error && !/column|schema cache/i.test(error.message || '')) throw error;
-    if (!error) pushRows(data);
-  }
-
-  return found.filter((row) => appointmentMatchesLookup(row, {
+  const { data, error } = await selectWithColumnFallback(
+    (cols) => supabase
+      .from('appointments')
+      .select(cols)
+      .gte('full_date', fromDate)
+      .order('full_date', { ascending: false })
+      .limit(4000),
+    APPT_COLS,
+  );
+  if (error) throw error;
+  return (data || []).filter((row) => appointmentMatchesLookup(row, {
     last10,
     email,
     patientIds: keys.patientIds,
