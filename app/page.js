@@ -3770,8 +3770,9 @@ export default function AppLayout() {
     const sendEmail = Boolean(email) && clinicEmailOn && (
       forceNotify
       || channels.sendEmail
-      || ['first', 'booking', 'reschedule', 'cancel'].includes(notifyType)
+      || ['first', 'booking', 'reschedule', 'cancel', 'reminder'].includes(notifyType)
     );
+    // Booking + reminder SMS: channels already force GDL on for everyone (STOP still blocks).
     const sendSms = Boolean(phone) && channels.sendSms;
     if (!sendEmail && !sendSms) {
       const reason = !email && clinicEmailOn
@@ -7952,8 +7953,8 @@ export default function AppLayout() {
                     </h4>
                     <p className="text-xs text-blue-900/90 leading-relaxed">
                       {locale === 'en'
-                        ? 'Clinic-wide switch. Every appointment with a phone gets a YES/NO confirmation SMS ~12h before (or right after booking if already inside that window). Reminders also go to every patient.'
-                        : 'Interruptor de la clínica. Todas las citas con teléfono reciben SMS de confirmación SI/NO ~12 h antes (o al agendar si ya está en esa ventana). Los recordatorios también van a todos los pacientes.'}
+                        ? 'Clinic-wide switch for YES/NO reply SMS. First visits send automatically ~12h before (or right after booking if already inside that window). Return visits need the appointment checkbox. Separate from booking notices and 12h reminders, which always go to every patient.'
+                        : 'Interruptor de la clínica para el SMS SI/NO con respuesta. En primeras citas se envía solo ~12 h antes (o al agendar si ya está en esa ventana). En visitas de regreso hay que marcar el checkbox. Es distinto del aviso al agendar y del recordatorio 12 h, que sí van siempre a todos.'}
                     </p>
                     <label className="flex items-start gap-3 bg-white p-3 rounded-xl border border-blue-200 cursor-pointer">
                       <input
@@ -9019,15 +9020,28 @@ export default function AppLayout() {
                       ? confirmationStatusClass(selectedSlot.confirmation_status)
                       : 'bg-sky-50 text-sky-900 border-sky-400'
                   }`}>
-                    <p className="text-[10px] font-black uppercase leading-snug">
-                      {selectedSlotConfirmationInfo?.autoFirstSession
-                        ? (locale === 'en'
+                    {selectedSlotConfirmationInfo?.autoFirstSession ? (
+                      <p className="text-[10px] font-black uppercase leading-snug">
+                        {locale === 'en'
                           ? 'First visit — YES/NO confirmation SMS (automatic)'
-                          : 'Primera cita — confirmación SMS SI/NO (automática)')
-                        : (locale === 'en'
-                          ? 'YES/NO confirmation SMS (automatic for every visit)'
-                          : 'Confirmación SMS SI/NO (automática en todas las citas)')}
-                    </p>
+                          : 'Primera cita — confirmación SMS SI/NO (automática)'}
+                      </p>
+                    ) : (
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="w-4 h-4 mt-0.5 shrink-0"
+                          checked={isAppointmentConfirmationEnabled(selectedSlot)}
+                          disabled={confirmationSending || isRescheduling}
+                          onChange={(e) => handleToggleConfirmationEnabled(e.target.checked)}
+                        />
+                        <span className="text-[10px] font-black uppercase leading-snug">
+                          {locale === 'en'
+                            ? 'Enable YES/NO confirmation SMS for this appointment'
+                            : 'Habilitar confirmación SMS SI/NO en esta cita'}
+                        </span>
+                      </label>
+                    )}
 
                     {isConfirmationTargetAppointment(selectedSlot, dbAppointments) && selectedSlotConfirmationInfo ? (
                       <>
@@ -9129,7 +9143,13 @@ export default function AppLayout() {
                       </p>
                     )}
                       </>
-                    ) : null}
+                    ) : selectedSlotConfirmationInfo?.autoFirstSession ? null : (
+                      <p className="text-[10px] font-bold normal-case leading-relaxed opacity-80">
+                        {locale === 'en'
+                          ? 'Check the box above to enable SI/NO confirmation on this return visit. Booking notices and 12h reminders still send automatically.'
+                          : 'Marca el checkbox para habilitar confirmación SI/NO en esta visita de regreso. El aviso al agendar y el recordatorio 12 h sí se envían solos.'}
+                      </p>
+                    )}
                   </div>
                 ) : null}
 
