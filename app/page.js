@@ -7952,8 +7952,8 @@ export default function AppLayout() {
                     </h4>
                     <p className="text-xs text-blue-900/90 leading-relaxed">
                       {locale === 'en'
-                        ? 'Clinic-wide switch. First visits send SI/NO automatically ~6h before (or ~5 min after booking if already inside that window). For other visits, staff can check “Enable confirmation” on the appointment.'
-                        : 'Interruptor de la clínica. En primeras citas el SI/NO se envía solo ~6 h antes (o ~5 min después de agendar si ya está en esa ventana). En otras visitas el staff puede marcar «Habilitar confirmación» en la cita.'}
+                        ? 'Clinic-wide switch. Every appointment with a phone gets a YES/NO confirmation SMS ~12h before (or right after booking if already inside that window). Reminders also go to every patient.'
+                        : 'Interruptor de la clínica. Todas las citas con teléfono reciben SMS de confirmación SI/NO ~12 h antes (o al agendar si ya está en esa ventana). Los recordatorios también van a todos los pacientes.'}
                     </p>
                     <label className="flex items-start gap-3 bg-white p-3 rounded-xl border border-blue-200 cursor-pointer">
                       <input
@@ -9019,28 +9019,15 @@ export default function AppLayout() {
                       ? confirmationStatusClass(selectedSlot.confirmation_status)
                       : 'bg-sky-50 text-sky-900 border-sky-400'
                   }`}>
-                    {selectedSlotConfirmationInfo?.autoFirstSession ? (
-                      <p className="text-[10px] font-black uppercase leading-snug">
-                        {locale === 'en'
+                    <p className="text-[10px] font-black uppercase leading-snug">
+                      {selectedSlotConfirmationInfo?.autoFirstSession
+                        ? (locale === 'en'
                           ? 'First visit — YES/NO confirmation SMS (automatic)'
-                          : 'Primera cita — confirmación SMS SI/NO (automática)'}
-                      </p>
-                    ) : (
-                      <label className="flex items-start gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="w-4 h-4 mt-0.5 shrink-0"
-                          checked={isAppointmentConfirmationEnabled(selectedSlot)}
-                          disabled={confirmationSending || isRescheduling}
-                          onChange={(e) => handleToggleConfirmationEnabled(e.target.checked)}
-                        />
-                        <span className="text-[10px] font-black uppercase leading-snug">
-                          {locale === 'en'
-                            ? 'Enable YES/NO confirmation SMS for this appointment'
-                            : 'Habilitar confirmación SMS SI/NO en esta cita'}
-                        </span>
-                      </label>
-                    )}
+                          : 'Primera cita — confirmación SMS SI/NO (automática)')
+                        : (locale === 'en'
+                          ? 'YES/NO confirmation SMS (automatic for every visit)'
+                          : 'Confirmación SMS SI/NO (automática en todas las citas)')}
+                    </p>
 
                     {isConfirmationTargetAppointment(selectedSlot, dbAppointments) && selectedSlotConfirmationInfo ? (
                       <>
@@ -9142,13 +9129,7 @@ export default function AppLayout() {
                       </p>
                     )}
                       </>
-                    ) : selectedSlotConfirmationInfo?.autoFirstSession ? null : (
-                      <p className="text-[10px] font-bold normal-case leading-relaxed opacity-80">
-                        {locale === 'en'
-                          ? 'Check the box above to enable SI/NO confirmation on this return visit.'
-                          : 'Marca el checkbox para habilitar confirmación SI/NO en esta visita de regreso.'}
-                      </p>
-                    )}
+                    ) : null}
                   </div>
                 ) : null}
 
