@@ -187,17 +187,17 @@ test('GDL2 bloqueada: no es sede pública ni activa', () => {
   assert.equal(isPublicClinic(CLINIC_OXYGENDGL2), false);
   assert.equal(ACTIVE_CLINICS.includes(CLINIC_OXYGENDGL2), false);
   assert.ok(ACTIVE_CLINICS.includes(CLINIC_OXYGENDGL));
-  assert.ok(ACTIVE_CLINICS.includes(CLINIC_SHENANDOAH));
+  assert.equal(ACTIVE_CLINICS.includes(CLINIC_SHENANDOAH), false);
 });
 
-test('acceso staff: maestro ve GDL1 y Houston, no GDL2', () => {
+test('acceso staff: maestro solo ve GDL1 (GDL2 y Houston deshabilitadas)', () => {
   const master = normalizeStaffSessionUser({
     id: 'admin',
     name: 'Admin',
     allowedClinics: [CLINIC_OXYGENDGL, CLINIC_OXYGENDGL2, CLINIC_SHENANDOAH],
   });
   const allowed = getAllowedClinics(master);
-  assert.deepEqual(allowed, [CLINIC_OXYGENDGL, CLINIC_SHENANDOAH]);
+  assert.deepEqual(allowed, [CLINIC_OXYGENDGL]);
 });
 
 test('acceso staff GDL: solo Oxygengdl', () => {

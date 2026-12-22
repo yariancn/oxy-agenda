@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '../../../../lib/supabaseAdmin.js';
+import { CLINIC_SHENANDOAH, isClinicEnabled } from '../../../../lib/clinicRegistry.js';
 
 function decodeJwtClaims(key) {
   if (!String(key || '').startsWith('eyJ')) return null;
@@ -111,7 +112,9 @@ export async function GET() {
 
   const [gdl, tx] = await Promise.all([
     probeClinic('Guadalajara', gdlUrl, gdlKey),
-    probeClinic('Shenandoah', txUrl, txKey),
+    isClinicEnabled(CLINIC_SHENANDOAH)
+      ? probeClinic('Shenandoah', txUrl, txKey)
+      : Promise.resolve({ clinic: 'Shenandoah', status: 'disabled' }),
   ]);
 
   return NextResponse.json({
@@ -123,6 +126,6 @@ export async function GET() {
     },
     gdl,
     tx,
-    allOk: gdl.status === 'ok' && tx.status === 'ok',
+    allOk: gdl.status === 'ok' && (tx.status === 'ok' || tx.status === 'disabled'),
   });
 }

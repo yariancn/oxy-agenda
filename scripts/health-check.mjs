@@ -19,9 +19,13 @@ function adminClient(clinicId) {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
+// Houston/TX esta deshabilitada: solo se revisa si aun hay credenciales TX configuradas.
+const HAS_TX = Boolean(
+  (process.env.SUPABASE_TX_URL || process.env.NEXT_PUBLIC_SUPABASE_TX_URL) && process.env.SUPABASE_TX_SERVICE_ROLE_KEY,
+);
 const CLINICS = [
   { id: 'GDL', label: 'Guadalajara (MXN)', client: adminClient('GDL') },
-  { id: 'TX', label: 'Shenandoah (USD)', client: adminClient('TX') },
+  ...(HAS_TX ? [{ id: 'TX', label: 'Shenandoah (USD)', client: adminClient('TX') }] : []),
 ];
 
 const TABLES = [
