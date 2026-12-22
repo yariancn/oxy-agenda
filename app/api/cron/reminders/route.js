@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-/** Barrido frecuente de recordatorios (12h antes). Requiere CRON_SECRET (Bearer o ?secret=). */
+/** Recordatorios 12h antes. Sin efectos dobles: se puede llamar cada hora o cada 30 min. */
 export async function GET(request) {
   const denied = authorizeCron(request);
   if (denied) return denied;
