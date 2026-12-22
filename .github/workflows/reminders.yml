@@ -1,0 +1,25 @@
+name: Recordatorios 12h
+
+# Vercel Hobby solo permite 1 cron al dia. Este workflow dispara el barrido de recordatorios
+# cada 30 min para que el aviso salga ~12h antes de cada cita.
+# Requiere el secret CRON_SECRET (mismo valor que CRON_SECRET en Vercel).
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar /api/cron/reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET no configurado en GitHub; se omite."
+            exit 0
+          fi
+          curl --fail-with-body -sS --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://oxy-agenda.vercel.app/api/cron/reminders"
