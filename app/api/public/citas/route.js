@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   getClinicTimezone,
+  isClinicEnabled,
   localeForClinic,
   normalizeClinicId,
   selectCompanyConfigForClinic,
@@ -88,6 +89,9 @@ export async function POST(request) {
 
     const body = await request.json().catch(() => ({}));
     const clinicName = normalizeClinicId(body.clinic);
+    if (!isClinicEnabled(clinicName)) {
+      return NextResponse.json({ error: 'invalid_clinic' }, { status: 400 });
+    }
     const parsed = parseAppointmentLookupQuery(body.query);
     if (!parsed.ok) {
       return NextResponse.json({ error: 'invalid_query' }, { status: 400 });

@@ -1,13 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import PatientAppointmentsLookup from '../../../components/PatientAppointmentsLookup';
-
+/** Houston / Shenandoah esta deshabilitada: la consulta publica de citas vive solo en /citas/mx. */
 export default function CitasUS() {
-  return (
-    <PatientAppointmentsLookup
-      clinicName="Shenandoah"
-      locale="en"
-      branding={{ title: 'OxyHyperbaric', accent: 'blue' }}
-    />
-  );
+  redirect('/citas/mx');
 }

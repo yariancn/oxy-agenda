@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '../../../../lib/supabaseAdmin.js';
 import {
   CLINIC_OXYGENDGL,
   CLINIC_SHENANDOAH,
+  isClinicEnabled,
   normalizeClinicId,
 } from '../../../../lib/clinicRegistry.js';
 import { liveSyncDateRange } from '../../../../lib/liveSyncToken.js';
@@ -75,11 +76,12 @@ export async function GET(request) {
 
   const { searchParams } = new URL(request.url);
   const dryRun = searchParams.get('dryRun') === '1';
-  const clinic = resolveClinic(searchParams.get('clinic') || 'Shenandoah');
+  const clinic = resolveClinic(searchParams.get('clinic') || 'Oxygengdl');
   const both = searchParams.get('both') === '1';
 
   try {
-    const clinics = both ? [CLINIC_OXYGENDGL, CLINIC_SHENANDOAH] : [clinic];
+    // Houston/Shenandoah deshabilitada: solo sedes activas.
+    const clinics = (both ? [CLINIC_OXYGENDGL, CLINIC_SHENANDOAH] : [clinic]).filter(isClinicEnabled);
     const results = [];
 
     for (const clinicId of clinics) {

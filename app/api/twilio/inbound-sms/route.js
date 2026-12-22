@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { CLINIC_SHENANDOAH } from '../../../../lib/clinicRegistry.js';
+import { CLINIC_SHENANDOAH, isClinicEnabled } from '../../../../lib/clinicRegistry.js';
 import { getSupabaseAdmin } from '../../../../lib/supabaseAdmin.js';
 import { processConfirmationInboundReply } from '../../../../lib/processConfirmationInbound.js';
 import { dispatchStaffConfirmationReplyAlert } from '../../../../lib/staffBookingAlert.js';
@@ -8,6 +8,13 @@ import { localeForClinic } from '../../../../lib/i18n.js';
 import { applySmsOptOut, isSmsOptOutKeyword } from '../../../../lib/smsOptOut.js';
 
 export async function POST(request) {
+  // Houston/Shenandoah esta deshabilitada: ya no se procesan respuestas SMS de Twilio.
+  if (!isClinicEnabled(CLINIC_SHENANDOAH)) {
+    return new NextResponse('<?xml version="1.0" encoding="UTF-8"?><Response></Response>', {
+      status: 200,
+      headers: { 'Content-Type': 'text/xml' },
+    });
+  }
   try {
     const form = await request.formData();
     const from = String(form.get('From') || '');

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '../../../../lib/supabaseAdmin.js';
-import { CLINIC_OXYGENDGL, CLINIC_SHENANDOAH } from '../../../../lib/clinicRegistry.js';
+import { CLINIC_OXYGENDGL, CLINIC_SHENANDOAH, isClinicEnabled } from '../../../../lib/clinicRegistry.js';
 
 async function probeSelect(supabase, table, columns) {
   const { error } = await supabase.from(table).select(columns).limit(1);
@@ -127,9 +127,10 @@ async function auditDatabase(clinicName, { includeGdlLocations = false } = {}) {
 
 export async function GET() {
   try {
+    const txEnabled = isClinicEnabled(CLINIC_SHENANDOAH);
     const [gdl, tx] = await Promise.all([
       auditDatabase(CLINIC_OXYGENDGL, { includeGdlLocations: true }),
-      auditDatabase(CLINIC_SHENANDOAH),
+      txEnabled ? auditDatabase(CLINIC_SHENANDOAH) : Promise.resolve({}),
     ]);
 
     const missingGdl = Object.entries(gdl).filter(([, v]) => !v.ok).map(([k]) => k);
